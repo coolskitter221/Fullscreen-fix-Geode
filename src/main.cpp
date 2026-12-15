@@ -1,30 +1,41 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/PlayLayer.hpp>
 #include <algorithm>
+#include <cmath>
 
 using namespace geode::prelude;
 
 class $modify(FSFixPlayLayer, PlayLayer) {
+    struct Fields {
+        float current = 1.f;
+    };
+
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
 
-        if (!Mod::get()->getSettingValue<bool>("auto")) {
-            this->setScale(1.f);
-            return;
+        // Target scale dihitung ulang tiap frame dari zoom level saat ini
+        float target = 1.f;
+        if (Mod::get()->getSettingValue<bool>("auto")) {
+            float zoom = m_objectLayer->getScale();
+            if (zoom > 0.05f && zoom < 1.f) {
+                float maxScale = static_cast<float>(
+                    Mod::get()->getSettingValue<double>("max-scale"));
+                target = std::min(1.f / zoom, maxScale);
+            }
         }
 
-        float zoom = m_objectLayer->getScale();
-        float maxScale = static_cast<float>(
-            Mod::get()->getSettingValue<double>("max-scale"));
+        // Transisi halus, tidak patah saat zoom berubah
+        auto& cur = m_fields->current;
+        cur += (target - cur) * std::min(1.f, dt * 12.f);
+        if (std::abs(target - cur) < 0.001f) cur = target;
 
-        float fix = 1.f;
-        if (zoom > 0.05f && zoom < 1.f) {
-            fix = std::min(1.f / zoom, maxScale);
-        }
-
+        // Ukuran layar dibaca tiap frame, jadi otomatis ikut kalau
+        // window di-resize atau rasio layar beda
         auto win = CCDirector::get()->getWinSize();
-        this->setAnchorPoint({0.5f, 0.5f});
-        this->setPosition({win.width / 2.f, win.height / 2.f});
-        this->setScale(fix);
+        this->setScale(cur);
+        this->setPosition({
+            win.width * (1.f - cur) / 2.f,
+            win.height * (1.f - cur) / 2.f
+        });
     }
 };
