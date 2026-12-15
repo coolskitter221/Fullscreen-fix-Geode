@@ -1,17 +1,30 @@
 {
-	"geode": "$GEODE_VERSION",
-	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
-	},
-	"id": "$MOD_ID",
-	"name": "$MOD_NAME",
-	"version": "$MOD_VERSION",
-	"developer": "$MOD_DEVELOPER",
-	"description": "$MOD_DESCRIPTION",
-	"dependencies": {
-		"geode.node-ids": ">=v1.23.3"
-	}
+  "geode": "5.9.0",
+  "gd": {
+    "win": "2.2081",
+    "android": "2.2081",
+    "mac": "2.2081",
+    "ios": "2.2081"
+  },
+  "id": "coolskitter221.fullscreen-fix",
+  "name": "Fullscreen Fix",
+  "version": "v1.0.0",
+  "developer": "coolskitter221",
+  "description": "Forces levels that render as a small box to fill the whole screen.",
+  "settings": {
+    "auto": {
+      "type": "bool",
+      "name": "Auto Detect",
+      "description": "Automatically detect zoomed-out levels and scale them to fill the screen.",
+      "default": true
+    },
+    "max-scale": {
+      "type": "float",
+      "name": "Max Scale",
+      "description": "Maximum scale factor applied to the level.",
+      "default": 3.0,
+      "min": 1.0,
+      "max": 6.0
+    }
+  }
 }
